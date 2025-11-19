@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文档管理 - AI Assistant</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-button {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #374151;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-button:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .documents-section {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .upload-button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .document-card {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .document-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .document-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .document-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .document-meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .document-content {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            max-height: 60px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-button {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-button:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .action-button.delete:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .empty-subtext {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .upload-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .uploaded-files {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .file-icon {
+            color: #3b82f6;
+            font-size: 18px;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+
+        .file-status {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .modal-button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cancel-button {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #374151;
+        }
+
+        .upload-button-modal {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border: none;
+            color: white;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">AI</div>
+                <div class="header-title">文档管理</div>
+            </div>
+            <div class="nav-buttons">
+                <a href="/" class="nav-button">返回聊天</a>
+                <a href="/h2-console" target="_blank" class="nav-button">数据库管理</a>
+            </div>
+        </div>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 统计信息 -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.totalDocuments }}</div>
+                    <div class="stat-label">总文档数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.totalSize }}</div>
+                    <div class="stat-label">总大小</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ stats.vectorCount }}</div>
+                    <div class="stat-label">向量数量</div>
+                </div>
+            </div>
+
+            <!-- 文档列表 -->
+            <div class="documents-section">
+                <div class="section-header">
+                    <h2 class="section-title">已上传文档</h2>
+                    <button class="upload-button" @click="showUploadModal = true">
+                        📄 上传文档
+                    </button>
+                </div>
+
+                <div v-if="documents.length === 0" class="empty-state">
+                    <div class="empty-icon">📁</div>
+                    <div class="empty-text">暂无文档</div>
+                    <div class="empty-subtext">点击上方按钮上传您的第一个文档</div>
+                </div>
+
+                <div v-else class="documents-grid">
+                    <div 
+                        v-for="doc in documents" 
+                        :key="doc.id"
+                        class="document-card"
+                        @click="viewDocument(doc)"
+                    >
+                        <div class="document-header">
+                            <div class="document-icon">📄</div>
+                            <div class="document-info">
+                                <div class="document-name">{{ doc.fileName }}</div>
+                                <div class="document-meta">
+                                    {{ formatFileSize(doc.fileSize) }} • {{ formatDate(doc.createdAt) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="document-content">
+                            {{ doc.content ? doc.content.substring(0, 200) + (doc.content.length > 200 ? '...' : '') : '无内容预览' }}
+                        </div>
+                        <div class="document-actions">
+                            <button class="action-button" @click.stop="viewDocument(doc)">查看</button>
+                            <button class="action-button delete" @click.stop="deleteDocument(doc.id)">删除</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传模态框 -->
+        <div v-if="showUploadModal" class="upload-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">上传文档</h3>
+                    <button class="close-button" @click="closeUploadModal">×</button>
+                </div>
+                
+                <div 
+                    class="upload-area" 
+                    :class="{ 'dragover': isDragOver }"
+                    @click="triggerFileInput"
+                    @dragover.prevent="handleDragOver"
+                    @dragleave.prevent="handleDragLeave"
+                    @drop.prevent="handleDrop"
+                >
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">
+                        点击或拖拽文件到此区域<br>
+                        支持 TXT, PDF, DOC, DOCX 格式<br>
+                        单个文件最大 10MB
+                    </div>
+                </div>
+                
+                <input 
+                    ref="fileInput"
+                    type="file" 
+                    class="file-input" 
+                    multiple 
+                    accept=".txt,.pdf,.doc,.docx"
+                    @change="handleFileSelect"
+                >
+                
+                <div class="uploaded-files" v-if="uploadFiles.length > 0">
+                    <div 
+                        v-for="(file, index) in uploadFiles" 
+                        :key="index"
+                        class="uploaded-file"
+                    >
+                        <span class="file-icon">📄</span>
+                        <div class="file-info">
+                            <div class="file-name">{{ file.name }}</div>
+                            <div class="file-status">{{ getStatusText(file.status) }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="modal-button cancel-button" @click="closeUploadModal">取消</button>
+                    <button 
+                        class="modal-button upload-button-modal" 
+                        @click="uploadFilesAction"
+                        :disabled="uploadFiles.length === 0 || isUploading"
+                        :class="{ 'loading': isUploading }"
+                    >
+                        {{ isUploading ? '上传中...' : '开始上传' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted } = Vue;
+        
+        createApp({
+            setup() {
+                const documents = ref([]);
+                const stats = ref({
+                    totalDocuments: 0,
+                    totalSize: '0 KB',
+                    vectorCount: 0
+                });
+                const showUploadModal = ref(false);
+                const isDragOver = ref(false);
+                const uploadFiles = ref([]);
+                const isUploading = ref(false);
+                const fileInput = ref(null);
+                
+                // 加载文档列表
+                const loadDocuments = async () => {
+                    try {
+                        const response = await fetch('/api/rag/documents');
+                        if (response.ok) {
+                            const data = await response.json();
+                            documents.value = data;
+                            updateStats(data);
+                        }
+                    } catch (error) {
+                        console.error('加载文档列表失败:', error);
+                    }
+                };
+                
+                // 更新统计信息
+                const updateStats = (docs) => {
+                    const totalSize = docs.reduce((sum, doc) => sum + (doc.fileSize || 0), 0);
+                    stats.value = {
+                        totalDocuments: docs.length,
+                        totalSize: formatFileSize(totalSize),
+                        vectorCount: docs.reduce((sum, doc) => sum + (doc.embeddingDimension || 0), 0)
+                    };
+                };
+                
+                // 格式化文件大小
+                const formatFileSize = (bytes) => {
+                    if (bytes === 0) return '0 B';
+                    const k = 1024;
+                    const sizes = ['B', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                };
+                
+                // 格式化日期
+                const formatDate = (dateString) => {
+                    if (!dateString) return '未知';
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                };
+                
+                // 查看文档
+                const viewDocument = (doc) => {
+                    alert(`文档详情:\n文件名: ${doc.fileName}\n大小: ${formatFileSize(doc.fileSize || 0)}\n上传时间: ${formatDate(doc.createdAt)}\n\n内容预览:\n${doc.content ? doc.content.substring(0, 500) + (doc.content.length > 500 ? '...' : '') : '无内容'}`);
+                };
+                
+                // 删除文档
+                const deleteDocument = async (docId) => {
+                    if (confirm('确定要删除这个文档吗？')) {
+                        try {
+                            const response = await fetch(`/api/rag/documents/${docId}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            if (response.ok) {
+                                await loadDocuments();
+                            } else {
+                                alert('删除失败');
+                            }
+                        } catch (error) {
+                            console.error('删除文档失败:', error);
+                            alert('删除失败');
+                        }
+                    }
+                };
+                
+                // 文件上传相关方法
+                const triggerFileInput = () => {
+                    if (fileInput.value) {
+                        fileInput.value.click();
+                    }
+                };
+                
+                const handleDragOver = () => {
+                    isDragOver.value = true;
+                };
+                
+                const handleDragLeave = () => {
+                    isDragOver.value = false;
+                };
+                
+                const handleDrop = (event) => {
+                    isDragOver.value = false;
+                    const files = Array.from(event.dataTransfer.files);
+                    addFiles(files);
+                };
+                
+                const handleFileSelect = (event) => {
+                    const files = Array.from(event.target.files);
+                    addFiles(files);
+                    event.target.value = '';
+                };
+                
+                const addFiles = (files) => {
+                    for (const file of files) {
+                        // 检查文件类型和大小
+                        const allowedTypes = ['.txt', '.pdf', '.doc', '.docx'];
+                        const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+                        
+                        if (!allowedTypes.includes(fileExtension)) {
+                            alert(`不支持的文件格式: ${file.name}`);
+                            continue;
+                        }
+                        
+                        if (file.size > 10 * 1024 * 1024) { // 10MB
+                            alert(`文件 ${file.name} 超过 10MB 限制`);
+                            continue;
+                        }
+                        
+                        // 检查是否已存在同名文件
+                        if (uploadFiles.value.some(f => f.name === file.name)) {
+                            alert(`文件 ${file.name} 已存在上传列表中`);
+                            continue;
+                        }
+                        
+                        uploadFiles.value.push({
+                            file: file,
+                            name: file.name,
+                            status: 'pending'
+                        });
+                    }
+                };
+                
+                const getStatusText = (status) => {
+                    const statusMap = {
+                        'pending': '等待上传',
+                        'uploading': '上传中',
+                        'success': '上传成功',
+                        'error': '上传失败'
+                    };
+                    return statusMap[status] || status;
+                };
+                
+                const uploadFilesAction = async () => {
+                    isUploading.value = true;
+                    
+                    for (const fileInfo of uploadFiles.value) {
+                        fileInfo.status = 'uploading';
+                        
+                        try {
+                            const formData = new FormData();
+                            formData.append('file', fileInfo.file);
+                            
+                            const response = await fetch('/api/rag/upload', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            
+                            if (response.ok) {
+                                fileInfo.status = 'success';
+                            } else {
+                                throw new Error(`上传失败: ${response.status}`);
+                            }
+                        } catch (error) {
+                            console.error('文件上传失败:', error);
+                            fileInfo.status = 'error';
+                        }
+                    }
+                    
+                    isUploading.value = false;
+                    
+                    // 检查是否所有文件都上传完成
+                    const allDone = uploadFiles.value.every(f => f.status === 'success' || f.status === 'error');
+                    if (allDone) {
+                        setTimeout(() => {
+                            closeUploadModal();
+                            loadDocuments();
+                        }, 1000);
+                    }
+                };
+                
+                const closeUploadModal = () => {
+                    showUploadModal.value = false;
+                    uploadFiles.value = [];
+                    isDragOver.value = false;
+                };
+                
+                onMounted(() => {
+                    loadDocuments();
+                });
+                
+                return {
+                    documents,
+                    stats,
+                    showUploadModal,
+                    isDragOver,
+                    uploadFiles,
+                    isUploading,
+                    fileInput,
+                    loadDocuments,
+                    formatFileSize,
+                    formatDate,
+                    viewDocument,
+                    deleteDocument,
+                    triggerFileInput,
+                    handleDragOver,
+                    handleDragLeave,
+                    handleDrop,
+                    handleFileSelect,
+                    getStatusText,
+                    uploadFilesAction,
+                    closeUploadModal
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

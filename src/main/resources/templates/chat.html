@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - 智能助手</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(249, 250, 251, 0.8);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .new-chat-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .upload-section {
+            margin-top: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 24px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        .upload-file-input {
+            display: none;
+        }
+
+        .uploaded-files {
+            margin-top: 12px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .file-icon {
+            color: #3b82f6;
+        }
+
+        .file-name {
+            flex: 1;
+            color: #374151;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-status {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .status-uploading {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* 文档信息样式 */
+        .document-info {
+            margin-top: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .document-summary {
+            background: #f8fafc;
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+            color: #374151;
+            transition: background-color 0.2s;
+        }
+
+        .document-summary:hover {
+            background: #f1f5f9;
+        }
+
+        .toggle-icon {
+            transition: transform 0.2s;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .document-summary.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .document-list {
+            background: white;
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .document-list.expanded {
+            max-height: 200px;
+            padding: 8px 16px;
+        }
+
+        .document-item {
+            padding: 6px 0;
+            font-size: 13px;
+            color: #4b5563;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .document-item:last-child {
+            border-bottom: none;
+        }
+
+        .rag-toggle {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rag-toggle:hover {
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .rag-toggle.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .rag-toggle input {
+            margin: 0;
+        }
+
+        .rag-toggle-label {
+            font-size: 13px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .rag-info {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 16px;
+        }
+
+        .history-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            color: #6b7280;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .history-item.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 16px 20px;
+            border-radius: 18px;
+            line-height: 1.5;
+            font-size: 14px;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #374151;
+            border-bottom-left-radius: 6px;
+        }
+
+        .message-text {
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .ai-message .message-text h3 {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+
+        .ai-message .message-text pre {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .ai-message .message-text code {
+            background: #f0f0f0;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .ai-message .message-text ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .ai-message .message-text li {
+            margin: 5px 0;
+            line-height: 1.4;
+        }
+
+        .ai-message .message-text br {
+            content: '';
+            display: block;
+            margin: 5px 0;
+        }
+
+        .welcome-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .suggestion-item {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .suggestion-item:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-desc {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        .input-section {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .input-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-height: 56px;
+            max-height: 200px;
+            padding: 16px 20px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            transition: all 0.2s;
+            background: white;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .chat-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .send-button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .send-button.loading {
+            pointer-events: none;
+        }
+
+        .send-button.loading::after {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: absolute;
+                top: 0;
+                left: -100%;
+                height: 100%;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .messages-container {
+                padding: 16px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .input-section {
+                padding: 16px;
+            }
+
+            .input-container {
+                gap: 8px;
+            }
+
+            .chat-input {
+                min-height: 48px;
+                padding: 12px 16px;
+            }
+
+            .send-button {
+                width: 44px;
+                height: 44px;
+            }
+        }
+    </style>
+    <script>
+        // 文档列表折叠功能
+        function toggleDocumentList(element) {
+            const documentInfo = element.closest('.document-info');
+            const documentList = documentInfo.querySelector('.document-list');
+            const toggleIcon = element.querySelector('.toggle-icon');
+            
+            // 切换展开/收起状态
+            if (documentList.classList.contains('expanded')) {
+                documentList.classList.remove('expanded');
+                element.classList.remove('expanded');
+            } else {
+                documentList.classList.add('expanded');
+                element.classList.add('expanded');
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <!-- 头部 -->
+            <div class="header">
+                <div class="logo">AI</div>
+                <div class="header-title">AI Assistant</div>
+            </div>
+
+            <!-- 主要内容区域 -->
+            <div class="chat-container">
+                <!-- 侧边栏 -->
+                <div class="sidebar" :class="{ 'open': sidebarOpen }">
+                    <button class="new-chat-btn" @click="newChat">
+                        <span>+</span> 新对话
+                    </button>
+                    
+                    <!-- 文档上传区域 -->
+                    <div class="upload-section">
+                        <div class="upload-title">
+                            📄 文档上传
+                        </div>
+                        <div 
+                            class="upload-area" 
+                            :class="{ 'dragover': isDragOver }"
+                            @click="triggerFileInput"
+                            @dragover.prevent="handleDragOver"
+                            @dragleave.prevent="handleDragLeave"
+                            @drop.prevent="handleDrop"
+                        >
+                            <div class="upload-icon">📁</div>
+                            <div class="upload-text">
+                                点击或拖拽文件到此区域<br>
+                                支持 TXT, PDF, DOC, DOCX 格式
+                            </div>
+                        </div>
+                        <input 
+                            ref="fileInput"
+                            type="file" 
+                            class="upload-file-input" 
+                            multiple 
+                            accept=".txt,.pdf,.doc,.docx"
+                            @change="handleFileSelect"
+                        >
+                        
+                        <!-- 已上传文件列表 -->
+                        <div class="uploaded-files" v-if="uploadedFiles.length > 0">
+                            <div 
+                                v-for="(file, index) in uploadedFiles" 
+                                :key="index"
+                                class="uploaded-file"
+                            >
+                                <span class="file-icon">📄</span>
+                                <span class="file-name">{{ file.name }}</span>
+                                <span 
+                                    class="file-status" 
+                                    :class="'status-' + file.status"
+                                >
+                                    {{ getStatusText(file.status) }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- RAG模式切换 -->
+                    <div 
+                        class="rag-toggle" 
+                        :class="{ 'active': useRAG }"
+                        @click="toggleRAG"
+                    >
+                        <input type="checkbox" v-model="useRAG">
+                        <div>
+                            <div class="rag-toggle-label">RAG文档检索模式</div>
+                            <div class="rag-info">基于已上传文档进行智能问答</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-history">
+                        <div 
+                            v-for="(history, index) in chatHistory" 
+                            :key="index"
+                            class="history-item"
+                            :class="{ 'active': currentChatIndex === index }"
+                            @click="loadChat(index)"
+                        >
+                            {{ history.title || '新对话' }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 主聊天区域 -->
+                <div class="main-content">
+                    <!-- 消息区域 -->
+                    <div class="messages-container" ref="messagesContainer">
+                        <!-- 欢迎页面 -->
+                        <div v-if="currentMessages.length === 0" class="welcome-section">
+                            <div class="welcome-icon">🤖</div>
+                            <h1 class="welcome-title">欢迎使用 AI Assistant</h1>
+                            <p class="welcome-subtitle">Hi Lucky，我是你的智能助手，可以帮你解决任何问题</p>
+                        </div>
+
+                        <!-- 聊天消息 -->
+                        <div 
+                            v-for="(message, index) in currentMessages" 
+                            :key="index"
+                            :class="['message', message.type === 'user' ? 'user-message' : 'ai-message']"
+                        >
+                            <div v-if="message.type === 'user'" class="message-text">{{ message.content }}</div>
+                            <div v-else class="message-text" v-html="message.content"></div>
+                        </div>
+                    </div>
+
+                    <!-- 输入区域 -->
+                    <div class="input-section">
+                        <div class="input-container">
+                            <textarea 
+                                ref="inputRef"
+                                v-model="userInput" 
+                                @keydown="handleKeydown"
+                                placeholder="输入您的问题..." 
+                                class="chat-input"
+                                :disabled="isLoading"
+                                rows="1"
+                            ></textarea>
+                            <button 
+                                @click="sendMessage" 
+                                :disabled="!userInput.trim() || isLoading"
+                                :class="['send-button', { 'loading': isLoading }]"
+                            >
+                                <span v-if="!isLoading">➤</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted, nextTick } = Vue;
+        
+        createApp({
+            setup() {
+                const userInput = ref('');
+                const isLoading = ref(false);
+                const inputRef = ref(null);
+                const messagesContainer = ref(null);
+                const sidebarOpen = ref(false);
+                
+                // 聊天历史
+                const chatHistory = ref([
+                    { title: '欢迎对话', messages: [] }
+                ]);
+                
+                const currentChatIndex = ref(0);
+                const currentMessages = ref([]);
+                
+                // 文档上传相关状态
+                const isDragOver = ref(false);
+                const uploadedFiles = ref([]);
+                const useRAG = ref(false);
+                
+                // 自动调整文本域高度
+                const adjustTextareaHeight = () => {
+                    if (inputRef.value) {
+                        inputRef.value.style.height = 'auto';
+                        inputRef.value.style.height = Math.min(inputRef.value.scrollHeight, 200) + 'px';
+                    }
+                };
+                
+                // 触发文件选择
+                const triggerFileInput = () => {
+                    if (inputRef.value) {
+                        inputRef.value.click();
+                    }
+                };
+                
+                // 拖拽事件处理
+                const handleDragOver = () => {
+                    isDragOver.value = true;
+                };
+                
+                const handleDragLeave = () => {
+                    isDragOver.value = false;
+                };
+                
+                const handleDrop = (event) => {
+                    isDragOver.value = false;
+                    const files = Array.from(event.dataTransfer.files);
+                    handleFiles(files);
+                };
+                
+                // 文件选择处理
+                const handleFileSelect = (event) => {
+                    const files = Array.from(event.target.files);
+                    handleFiles(files);
+                    // 清空input值，允许重复选择相同文件
+                    event.target.value = '';
+                };
+                
+                // 处理文件上传
+                const handleFiles = async (files) => {
+                    for (const file of files) {
+                        // 检查文件类型
+                        const allowedTypes = ['.txt', '.pdf', '.doc', '.docx'];
+                        const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+                        
+                        if (!allowedTypes.includes(fileExtension)) {
+                            alert(`不支持的文件格式: ${file.name}\n请上传 TXT, PDF, DOC 或 DOCX 文件`);
+                            continue;
+                        }
+                        
+                        // 添加文件到上传列表
+                        const fileInfo = {
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            file: file,
+                            status: 'uploading'
+                        };
+                        
+                        uploadedFiles.value.push(fileInfo);
+                        
+                        try {
+                            // 创建FormData
+                            const formData = new FormData();
+                            formData.append('file', file);
+                            
+                            // 上传文件
+                            const response = await fetch('/api/rag/upload', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            
+                            if (response.ok) {
+                                fileInfo.status = 'success';
+                                console.log(`文件 ${file.name} 上传成功`);
+                            } else {
+                                throw new Error(`上传失败: ${response.status}`);
+                            }
+                        } catch (error) {
+                            console.error(`文件上传失败: ${file.name}`, error);
+                            fileInfo.status = 'error';
+                        }
+                    }
+                };
+                
+                // 获取状态文本
+                const getStatusText = (status) => {
+                    const statusMap = {
+                        'uploading': '上传中',
+                        'success': '成功',
+                        'error': '失败'
+                    };
+                    return statusMap[status] || status;
+                };
+                
+                // 切换RAG模式
+                const toggleRAG = () => {
+                    useRAG.value = !useRAG.value;
+                    if (useRAG.value && uploadedFiles.value.length === 0) {
+                        currentMessages.value.push({
+                            type: 'ai',
+                            content: '💡 <strong>RAG模式已启用</strong><br>请先上传文档，然后基于文档内容进行问答。'
+                        });
+                        scrollToBottom();
+                    }
+                };
+                
+                // 滚动到底部
+                const scrollToBottom = async () => {
+                    await nextTick();
+                    if (messagesContainer.value) {
+                        messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
+                    }
+                };
+                
+                // 发送消息
+                const sendMessage = async () => {
+                    if (!userInput.value.trim() || isLoading.value) return;
+                    
+                    const inputText = userInput.value.trim();
+                    
+                    // 添加用户消息
+                    currentMessages.value.push({
+                        type: 'user',
+                        content: inputText
+                    });
+                    
+                    userInput.value = '';
+                    adjustTextareaHeight();
+                    await scrollToBottom();
+                    
+                    isLoading.value = true;
+                    
+                    try {
+                        let aiResponse;
+                        
+                        if (useRAG.value) {
+                            // RAG模式：调用RAG问答接口
+                            const response = await fetch('/api/rag/ask', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    question: inputText
+                                })
+                            });
+                            
+                            if (!response.ok) {
+                                throw new Error(`RAG接口错误! 状态码: ${response.status}`);
+                            }
+                            
+                            const result = await response.json();
+                            
+                            // 处理无检索结果的情况
+                            if (!result.hasRelevantContent) {
+                                aiResponse = '没有找到相关的知识库内容。';
+                            } else {
+                                // 如果有相关文档，先添加文档信息
+                                if (result.documentCount > 0) {
+                                    aiResponse = '<div class="document-info">';
+                                    aiResponse += `<div class="document-summary" onclick="toggleDocumentList(this)">`;
+                                    aiResponse += `找到了 ${result.documentCount} 篇知识库资料 <span class="toggle-icon">▼</span>`;
+                                    aiResponse += `</div>`;
+                                    aiResponse += `<div class="document-list">`;
+                                    result.documentNames.forEach((docName, index) => {
+                                        aiResponse += `<div class="document-item">${index + 1}. ${docName}</div>`;
+                                    });
+                                    aiResponse += `</div>`;
+                                    aiResponse += `</div>`;
+                                    aiResponse += '\n\n' + (result.answer || '抱歉，没有找到相关答案。');
+                                } else {
+                                    aiResponse = result.answer || '抱歉，没有找到相关答案。';
+                                }
+                            }
+                        } else {
+                            // 普通模式：调用AI接口
+                            const response = await fetch(`/ai?userInput=${encodeURIComponent(inputText)}`);
+                            if (!response.ok) {
+                                throw new Error(`HTTP错误! 状态码: ${response.status}`);
+                            }
+                            aiResponse = await response.text();
+                        }
+                        
+                        // 格式化AI回复内容
+                        const formattedResponse = formatAIResponse(aiResponse);
+                        
+                        currentMessages.value.push({
+                            type: 'ai',
+                            content: formattedResponse
+                        });
+                        
+                        // 更新聊天历史标题
+                        if (currentMessages.value.length === 2) { // 第一次对话
+                            chatHistory.value[currentChatIndex.value].title = 
+                                inputText.substring(0, 30) + (inputText.length > 30 ? '...' : '');
+                        }
+                        
+                        isLoading.value = false;
+                        scrollToBottom();
+                        
+                    } catch (error) {
+                        console.error('发送消息时发生错误：', error);
+                        
+                        let errorMessage;
+                        if (useRAG.value) {
+                            errorMessage = 'RAG模式调用失败，已切换到普通模式。';
+                            useRAG.value = false;
+                        } else {
+                            errorMessage = 'AI接口调用失败，使用模拟回复。';
+                        }
+                        
+                        // 如果调用接口失败，使用模拟回复作为备选
+                        const aiResponse = generateAIResponse(inputText);
+                        currentMessages.value.push({
+                            type: 'ai',
+                            content: errorMessage + '\n\n' + aiResponse
+                        });
+                        
+                        // 更新聊天历史标题
+                        if (currentMessages.value.length === 2) { // 第一次对话
+                            chatHistory.value[currentChatIndex.value].title = 
+                                inputText.substring(0, 30) + (inputText.length > 30 ? '...' : '');
+                        }
+                        
+                        isLoading.value = false;
+                        scrollToBottom();
+                    }
+                };
+                
+                // 格式化AI回复内容
+                const formatAIResponse = (response) => {
+                    // 处理常见的格式问题
+                    let formatted = response;
+                    
+                    // 1. 处理段落分隔
+                    formatted = formatted.replace(/\n\s*\n/g, '\n\n');
+                    
+                    // 2. 处理标题格式（### 标题）
+                    formatted = formatted.replace(/###\s+(.+?)(?=\n|$)/g, '<h3>$1</h3>');
+                    
+                    // 3. 处理代码块
+                    formatted = formatted.replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+                    
+                    // 4. 处理行内代码
+                    formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
+                    
+                    // 5. 处理列表项
+                    formatted = formatted.replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>');
+                    
+                    // 6. 处理数字列表
+                    formatted = formatted.replace(/^\s*\d+\.\s+(.+)$/gm, '<li>$1</li>');
+                    
+                    // 7. 处理换行符
+                    formatted = formatted.replace(/\n/g, '<br>');
+                    
+                    // 8. 如果有列表项，包装成ul
+                    if (formatted.includes('<li>')) {
+                        formatted = formatted.replace(/(<li>.*?<\/li>)+/g, '<ul>$&</ul>');
+                    }
+                    
+                    return formatted;
+                };
+                
+                // 生成AI回复（模拟）
+                const generateAIResponse = (userMessage) => {
+                    const responses = [
+                        `这是一个很好的问题！让我来为您详细解答：${userMessage} 涉及到多个方面的知识。`,
+                        `感谢您的提问！关于"${userMessage}"，我认为可以从以下几个角度来理解...`,
+                        `您提出的"${userMessage}"问题很有深度，让我为您分析一下相关的内容。`,
+                        `对于"${userMessage}"，我的建议是...`,
+                        `这个问题很有趣！让我为您提供一些关于"${userMessage}"的见解。`
+                    ];
+                    
+                    return responses[Math.floor(Math.random() * responses.length)];
+                };
+                
+                // 键盘事件处理
+                const handleKeydown = (event) => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault();
+                        sendMessage();
+                    }
+                };
+                
+                // 聚焦输入框
+                const focusInput = (event) => {
+                    if (event.target.closest('.input-section')) {
+                        return;
+                    }
+                    if (inputRef.value && !isLoading.value) {
+                        inputRef.value.focus();
+                    }
+                };
+                
+                // 新对话
+                const newChat = () => {
+                    chatHistory.value.push({
+                        title: '新对话',
+                        messages: []
+                    });
+                    currentChatIndex.value = chatHistory.value.length - 1;
+                    currentMessages.value = [];
+                    sidebarOpen.value = false;
+                };
+                
+                // 加载对话
+                const loadChat = (index) => {
+                    currentChatIndex.value = index;
+                    currentMessages.value = [...chatHistory.value[index].messages];
+                    sidebarOpen.value = false;
+                    scrollToBottom();
+                };
+                
+
+                
+                onMounted(() => {
+                    // 页面加载后自动聚焦输入框
+                    if (inputRef.value) {
+                        inputRef.value.focus();
+                    }
+                    
+                    // 监听输入框内容变化，自动调整高度
+                    if (inputRef.value) {
+                        inputRef.value.addEventListener('input', adjustTextareaHeight);
+                    }
+                });
+                
+                return {
+                    userInput,
+                    isLoading,
+                    inputRef,
+                    messagesContainer,
+                    sidebarOpen,
+                    chatHistory,
+                    currentChatIndex,
+                    currentMessages,
+                    isDragOver,
+                    uploadedFiles,
+                    useRAG,
+                    sendMessage,
+                    handleKeydown,
+                    focusInput,
+                    newChat,
+                    loadChat,
+                    triggerFileInput,
+                    handleDragOver,
+                    handleDragLeave,
+                    handleDrop,
+                    handleFileSelect,
+                    getStatusText,
+                    toggleRAG
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

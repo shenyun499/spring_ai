@@ -1,0 +1,58 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+bootRun {
+    systemProperty "file.encoding", "UTF-8"
+    systemProperty "sun.jnu.encoding", "UTF-8"
+    systemProperty "console.encoding", "UTF-8"
+    jvmArgs = ["-Dfile.encoding=UTF-8", "-Dsun.jnu.encoding=UTF-8", "-Dconsole.encoding=UTF-8"]
+}
+
+group = 'pers.xue.spring_ai'
+version = '0.0.1-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://repo.spring.io/milestone' }
+    maven { url 'https://repo.spring.io/snapshot' }
+    maven {
+        name = 'Central Portal Snapshots'
+        url = 'https://central.sonatype.com/repository/maven-snapshots/'
+    }
+}
+
+ext {
+    set('springAiVersion', '1.0.0-M3')
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    
+    // Spring AI modules
+    implementation 'org.springframework.ai:spring-ai-ollama-spring-boot-starter'
+    implementation 'org.springframework.ai:spring-ai-moonshot-spring-boot-starter'
+    
+    // Spring AI Vector Store and Embedding (暂时注释掉，因为M3版本可能不支持)
+    // implementation 'org.springframework.ai:spring-ai-vector-store'
+    // implementation 'org.springframework.ai:spring-ai-embedding-store-jdbc'
+    // implementation 'org.springframework.ai:spring-ai-transformers-spring-boot-starter'
+
+    // lombok
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
+
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

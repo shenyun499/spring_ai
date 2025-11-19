@@ -1,0 +1,2 @@
+###
+GET http://localhost:8080/ai?userInput=what is your AI model?

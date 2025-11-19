@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+# 控制台编码配置
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+  level:
+    pers.xue.spring_ai: INFO
+    org.hibernate: WARN
+
+spring:
+  # Enable bean overriding
+  main:
+    allow-bean-definition-overriding: true
+  
+  # AI Configuration
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: deepseek-r1:1.5b
+    moonshot:
+      api-key: 123
+      chat:
+        options:
+          model: moonshot-v1-8k
