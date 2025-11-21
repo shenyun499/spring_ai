@@ -1,7 +1,6 @@
 server:
   port: 8080
 
-# 控制台编码配置
 logging:
   charset:
     console: UTF-8
@@ -20,10 +19,6 @@ spring:
   
   # AI Configuration
   ai:
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        model: deepseek-r1:1.5b
     moonshot:
       api-key: 123
       chat:

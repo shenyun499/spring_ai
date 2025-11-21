@@ -25,7 +25,7 @@ repositories {
 }
 
 ext {
-    set('springAiVersion', '1.0.0-M3')
+    set('springAiVersion', '1.0.0')
 }
 
 dependencyManagement {
@@ -37,10 +37,9 @@ dependencyManagement {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-    
+
     // Spring AI modules
-    implementation 'org.springframework.ai:spring-ai-ollama-spring-boot-starter'
-    implementation 'org.springframework.ai:spring-ai-moonshot-spring-boot-starter'
+    implementation 'org.springframework.ai:spring-ai-moonshot-spring-boot-starter:1.0.0-M3'
     
     // Spring AI Vector Store and Embedding (暂时注释掉，因为M3版本可能不支持)
     // implementation 'org.springframework.ai:spring-ai-vector-store'
@@ -51,8 +50,4 @@ dependencies {
     compileOnly 'org.projectlombok:lombok:1.18.34'
     annotationProcessor 'org.projectlombok:lombok:1.18.34'
 
-}
-
-tasks.named('test') {
-    useJUnitPlatform()
 }
